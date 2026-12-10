@@ -33,16 +33,16 @@ public:
     QVBoxLayout *verticalLayout_2;
     QLabel *titleLabel;
     QStackedWidget *stackedWidget;
-    QWidget *loginPage;
+    QWidget *chatPage;
     QVBoxLayout *verticalLayout;
     QHBoxLayout *horizontalLayout;
-    QTextEdit *textEdit;
-    QListWidget *listWidget;
+    QTextEdit *romtextEdit;
+    QListWidget *userlistWidget;
     QHBoxLayout *horizontalLayout_2;
-    QLineEdit *lineEdit;
+    QLineEdit *savelineEdit;
     QPushButton *save_bt;
     QPushButton *logout_bt;
-    QWidget *chatPage;
+    QWidget *loginPage;
     QFrame *loginFrame;
     QPushButton *login_bt;
     QWidget *widget;
@@ -108,40 +108,40 @@ public:
 
         stackedWidget = new QStackedWidget(centralwidget);
         stackedWidget->setObjectName("stackedWidget");
-        loginPage = new QWidget();
-        loginPage->setObjectName("loginPage");
-        verticalLayout = new QVBoxLayout(loginPage);
+        chatPage = new QWidget();
+        chatPage->setObjectName("chatPage");
+        verticalLayout = new QVBoxLayout(chatPage);
         verticalLayout->setObjectName("verticalLayout");
         horizontalLayout = new QHBoxLayout();
         horizontalLayout->setObjectName("horizontalLayout");
-        textEdit = new QTextEdit(loginPage);
-        textEdit->setObjectName("textEdit");
+        romtextEdit = new QTextEdit(chatPage);
+        romtextEdit->setObjectName("romtextEdit");
 
-        horizontalLayout->addWidget(textEdit);
+        horizontalLayout->addWidget(romtextEdit);
 
-        listWidget = new QListWidget(loginPage);
-        listWidget->setObjectName("listWidget");
-        listWidget->setMinimumSize(QSize(20, 0));
-        listWidget->setMaximumSize(QSize(120, 16777215));
+        userlistWidget = new QListWidget(chatPage);
+        userlistWidget->setObjectName("userlistWidget");
+        userlistWidget->setMinimumSize(QSize(20, 0));
+        userlistWidget->setMaximumSize(QSize(120, 16777215));
 
-        horizontalLayout->addWidget(listWidget);
+        horizontalLayout->addWidget(userlistWidget);
 
 
         verticalLayout->addLayout(horizontalLayout);
 
         horizontalLayout_2 = new QHBoxLayout();
         horizontalLayout_2->setObjectName("horizontalLayout_2");
-        lineEdit = new QLineEdit(loginPage);
-        lineEdit->setObjectName("lineEdit");
+        savelineEdit = new QLineEdit(chatPage);
+        savelineEdit->setObjectName("savelineEdit");
 
-        horizontalLayout_2->addWidget(lineEdit);
+        horizontalLayout_2->addWidget(savelineEdit);
 
-        save_bt = new QPushButton(loginPage);
+        save_bt = new QPushButton(chatPage);
         save_bt->setObjectName("save_bt");
 
         horizontalLayout_2->addWidget(save_bt);
 
-        logout_bt = new QPushButton(loginPage);
+        logout_bt = new QPushButton(chatPage);
         logout_bt->setObjectName("logout_bt");
 
         horizontalLayout_2->addWidget(logout_bt);
@@ -149,10 +149,10 @@ public:
 
         verticalLayout->addLayout(horizontalLayout_2);
 
-        stackedWidget->addWidget(loginPage);
-        chatPage = new QWidget();
-        chatPage->setObjectName("chatPage");
-        loginFrame = new QFrame(chatPage);
+        stackedWidget->addWidget(chatPage);
+        loginPage = new QWidget();
+        loginPage->setObjectName("loginPage");
+        loginFrame = new QFrame(loginPage);
         loginFrame->setObjectName("loginFrame");
         loginFrame->setGeometry(QRect(170, 70, 291, 191));
         loginFrame->setFrameShape(QFrame::Shape::StyledPanel);
@@ -186,7 +186,7 @@ public:
 
         gridLayout->addWidget(UsernameEdit, 1, 1, 1, 1);
 
-        stackedWidget->addWidget(chatPage);
+        stackedWidget->addWidget(loginPage);
 
         verticalLayout_2->addWidget(stackedWidget);
 
@@ -194,7 +194,7 @@ public:
 
         retranslateUi(MainWindow);
 
-        stackedWidget->setCurrentIndex(1);
+        stackedWidget->setCurrentIndex(0);
 
 
         QMetaObject::connectSlotsByName(MainWindow);

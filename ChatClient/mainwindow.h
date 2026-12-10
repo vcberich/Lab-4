@@ -17,6 +17,13 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+private slots:
+    void on_login_bt_clicked();
+
+    void on_save_bt_clicked();
+
+    void on_logout_bt_clicked();
+
 private:
     Ui::MainWindow *ui;
 };
