@@ -7,7 +7,13 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     ui->stackedWidget->setCurrentWidget(ui->loginPage);
+    m_chatClient = new ChatClient(this);
+    connect(m_chatClient,&ChatClient::connected,this,&MainWindow::connectedToServer);
+    connect(m_chatClient,&ChatClient::messageReceived,this,&MainWindow::messageReceived);
+
 }
+
+
 
 MainWindow::~MainWindow()
 {
@@ -16,7 +22,7 @@ MainWindow::~MainWindow()
 
 void MainWindow::on_login_bt_clicked()
 {
-    ui->stackedWidget->setCurrentWidget(ui->chatPage);
+    m_chatClient->connectToServer(QHostAddress(ui->serverEdit->text()),1967);
 }
 
 
@@ -29,5 +35,16 @@ void MainWindow::on_save_bt_clicked()
 void MainWindow::on_logout_bt_clicked()
 {
         ui->stackedWidget->setCurrentWidget(ui->loginPage);
+}
+
+void MainWindow::connectedToServer()
+{
+    ui->stackedWidget->setCurrentWidget(ui->chatPage);
+
+}
+
+void MainWindow::messageReceived(const QString &text)
+{
+
 }
 
