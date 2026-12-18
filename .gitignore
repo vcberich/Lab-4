@@ -1,0 +1,26 @@
+# 构建产物
+build/
+build-*/
+debug/
+release/
+*.o
+*.obj
+moc_*.cpp
+ui_*.h
+Makefile*
+.qmake.stash
+
+# 可执行文件
+*.exe
+*.dll
+
+# Qt Creator 用户配置
+*.pro.user
+*.pro.user.*
+.qtcreator/
+
+# 编辑器/系统临时文件
+*~
+*.swp
+Thumbs.db
+.DS_Store
