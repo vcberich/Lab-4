@@ -1,61 +1,78 @@
 #include "serverworker.h"
+
 #include <QDataStream>
-#include <QJsonObject>
 #include <QJsonDocument>
 
+namespace {
+// 收发两端用同一个数据流版本，保证序列化格式一致
+const int kStreamVersion = QDataStream::Qt_5_12;
+}
+
 ServerWorker::ServerWorker(QObject *parent)
-    : QObject{parent}
+    : QObject(parent)
 {
-
     m_serverSocket = new QTcpSocket(this);
-    connect(m_serverSocket,&QTcpSocket::readyRead,this,&ServerWorker::onReadyRead);
+
+    connect(m_serverSocket, &QTcpSocket::readyRead, this, &ServerWorker::onReadyRead);
+    connect(m_serverSocket, &QTcpSocket::disconnected, this, &ServerWorker::onSocketDisconnected);
 }
 
-bool ServerWorker::setSocketDescriptor(qintptr socktDescriptor){
-    return m_serverSocket->setSocketDescriptor(socktDescriptor);
+ServerWorker::~ServerWorker()
+{
 }
 
-void ServerWorker::onReadyRead(){
-    QByteArray jsonData;
+bool ServerWorker::setSocketDescriptor(qintptr socketDescriptor)
+{
+    const bool ok = m_serverSocket->setSocketDescriptor(socketDescriptor);
+    if (!ok)
+        emit logMessage(QStringLiteral("接管新连接失败"));
+    return ok;
+}
+
+void ServerWorker::onReadyRead()
+{
+    // 用事务读：一条消息没收完整就回滚，等下一次 readyRead 再补，
+    // 这样粘包、拆包都不会解析错
     QDataStream socketStream(m_serverSocket);
-    socketStream.setVersion(QDataStream::QT_5_12);
-    for(;;){
-        socketStream.startTransaction();
-        socketStream>>jsonData;
-        if(socketStream.commitTransaction()){
-            emit logMessage(QString::fromUtf8(jsonData));
-            sendMessage("I recieved message");
+    socketStream.setVersion(kStreamVersion);
 
-        }else{
-            break;
+    for (;;) {
+        socketStream.startTransaction();
+
+        QByteArray jsonData;
+        socketStream >> jsonData;
+
+        if (!socketStream.commitTransaction())
+            break;                       // 数据还没到齐
+
+        QJsonParseError parseError{};
+        const QJsonDocument doc = QJsonDocument::fromJson(jsonData, &parseError);
+        if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
+            emit logMessage(QStringLiteral("收到无法解析的数据：%1").arg(QString::fromUtf8(jsonData)));
+            continue;
         }
+
+        emit jsonReceived(doc.object());   // 解析完交给 ChatServer 统一处理
     }
 }
 
-void ServerWorker::sendMessage(const QString &text,const QStirng&type)
+void ServerWorker::onSocketDisconnected()
 {
-    if(m_serverSocket->state()!=QAbstractSocket::ConnectedState)
+    emit disconnected();
+}
+
+void ServerWorker::sendJson(const QJsonObject &json)
+{
+    if (m_serverSocket->state() != QAbstractSocket::ConnectedState)
         return;
 
-    if(!text.isEmpty()){
-        QDataStream serverStreanm(m_serverSocket);
-        serverStreanm.setVersion(QDataStream::Qt_5_12);
-
-
-        QJsonObject message;
-        message["type"]=type;
-        message["text"]=text;
-
-        serverStream << QJsonDocument(message).toJson();
-    }
+    QDataStream serverStream(m_serverSocket);
+    serverStream.setVersion(kStreamVersion);
+    serverStream << QJsonDocument(json).toJson(QJsonDocument::Compact);
 }
 
-
-
-
-
-
-
-
-
-
+void ServerWorker::disconnectClient()
+{
+    if (m_serverSocket->state() != QAbstractSocket::UnconnectedState)
+        m_serverSocket->disconnectFromHost();
+}
